@@ -36,6 +36,7 @@ import {
   uploadPhoto,
 } from '../api'
 import { ItemSalesCard } from '../../sales/ItemSalesCard'
+import { ShopifyCard } from '../../shopify/ShopifyCard'
 import { ItemForm, draftFrom, draftProblem, toItemIn, type ItemDraft } from '../ItemForm'
 import { STATUSES, STATUS_LABEL, StatusChip, Thumb, coverPhoto, money, num, shrinkPhoto } from '../shared'
 import type { ImportSummary, ItemDetail, ItemIn, Location, Photo, PhotoStage, Status } from '../types'
@@ -405,6 +406,8 @@ export default function ItemPage() {
         <Photos item={item} onChanged={load} notify={setToast} />
 
         <ItemSalesCard item={item} onChanged={load} notify={setToast} />
+
+        <ShopifyCard item={item} onChanged={load} notify={setToast} />
 
         <Card title="Price and cost">
           <Row label={tosai ? 'Asking, each' : 'Asking'} strong>

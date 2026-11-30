@@ -12,6 +12,7 @@ import { Link as RouterLink, useSearchParams } from 'react-router-dom'
 import { usePolling } from '../../../lib/usePolling'
 import { money } from '../../inventory/shared'
 import { fetchOrders, fetchSummary } from '../api'
+import { fetchShopifyStatus, resolveConflict } from '../../shopify/ShopifyCard'
 import { CHANNEL_LABEL, OrderChip, SalesTabs, shortDate } from '../shared'
 import type { Order } from '../types'
 
@@ -54,7 +55,7 @@ export function OrderRow({ order }: { order: Order }) {
       <Stack direction="row" sx={{ alignItems: 'center', gap: 1, mt: 0.75, flexWrap: 'wrap' }}>
         <OrderChip status={order.status} />
         <Typography variant="caption" sx={{ color: 'text.secondary' }}>
-          {order.code} · {CHANNEL_LABEL[order.channel]} · {shortDate(order.created_at)}
+          {order.code} · {order.shopify_name ? `Website ${order.shopify_name}` : CHANNEL_LABEL[order.channel]} · {shortDate(order.created_at)}
         </Typography>
         {order.balance_usd > 0.004 && order.status !== 'cancelled' && (
           <Typography variant="caption" sx={{ color: 'warning.main', fontWeight: 600 }}>
@@ -72,6 +73,7 @@ export default function SalesPage() {
   const summary = usePolling(fetchSummary, 60_000)
   const orders = usePolling(() => fetchOrders(view === 'active' ? { active: 'true' } : {}), 60_000, view)
   const s = summary.data
+  const shopify = usePolling(fetchShopifyStatus, 60_000)
 
   return (
     <Box>
@@ -84,6 +86,20 @@ export default function SalesPage() {
         </Button>
       </Stack>
       <SalesTabs />
+      {shopify.data?.conflicts.map((c) => (
+        <Alert
+          key={c._id}
+          severity="error"
+          sx={{ mb: 1.5 }}
+          action={
+            <Button color="inherit" size="small" onClick={() => resolveConflict(c._id).then(shopify.refresh)}>
+              Done
+            </Button>
+          }
+        >
+          Website order {c.shopify_name} ({money(c.total_usd, true)}) couldn't be taken: {c.reason}. Refund or swap it in Shopify, then tap Done.
+        </Alert>
+      ))}
 
       <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(3, 1fr)', sm: 'repeat(6, 1fr)' }, gap: 1, mb: 2 }}>
         {s ? (

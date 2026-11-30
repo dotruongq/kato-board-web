@@ -105,6 +105,7 @@ export interface Order {
   customer_name: string | null
   customer_phone: string | null
   channel: Channel
+  shopify_name: string | null
   status: OrderStatus
   lines: Line[]
   shipping_charged_usd: number

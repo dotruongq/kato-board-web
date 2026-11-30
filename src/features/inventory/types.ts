@@ -107,6 +107,7 @@ export interface Item extends ItemIn {
   } | null
   order_id: string | null
   sold: number
+  shopify: Record<string, unknown> | null
   created_at: string
   updated_at: string
 }
