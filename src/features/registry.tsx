@@ -1,4 +1,5 @@
 import MenuBookOutlinedIcon from '@mui/icons-material/MenuBookOutlined'
+import Inventory2OutlinedIcon from '@mui/icons-material/Inventory2Outlined'
 import NotificationsActiveOutlinedIcon from '@mui/icons-material/NotificationsActiveOutlined'
 import WaterIcon from '@mui/icons-material/Water'
 import { Suspense, lazy, type ReactNode } from 'react'
@@ -9,6 +10,11 @@ import PondDashboardPage from './pond/pages/PondDashboardPage'
 const DeviceDetailPage = lazy(() => import('./pond/pages/DeviceDetailPage'))
 const AlertsPage = lazy(() => import('./alerts/AlertsPage'))
 const GuidePage = lazy(() => import('./guide/GuidePage'))
+const InventoryPage = lazy(() => import('./inventory/pages/InventoryPage'))
+const AddItemPage = lazy(() => import('./inventory/pages/AddItemPage'))
+const ItemPage = lazy(() => import('./inventory/pages/ItemPage'))
+const ImportsPage = lazy(() => import('./inventory/pages/ImportsPage'))
+const PondsPage = lazy(() => import('./inventory/pages/PondsPage'))
 
 export interface Feature {
   path: string
@@ -26,6 +32,18 @@ export const FEATURES: Feature[] = [
     routes: [
       { path: 'pond', element: <PondDashboardPage /> },
       { path: 'pond/devices/:deviceId', element: <Suspense><DeviceDetailPage /></Suspense> },
+    ],
+  },
+  {
+    path: '/inventory',
+    label: 'Inventory',
+    icon: <Inventory2OutlinedIcon />,
+    routes: [
+      { path: 'inventory', element: <Suspense><InventoryPage /></Suspense> },
+      { path: 'inventory/new', element: <Suspense><AddItemPage /></Suspense> },
+      { path: 'inventory/items/:code', element: <Suspense><ItemPage /></Suspense> },
+      { path: 'inventory/imports', element: <Suspense><ImportsPage /></Suspense> },
+      { path: 'inventory/ponds', element: <Suspense><PondsPage /></Suspense> },
     ],
   },
   {

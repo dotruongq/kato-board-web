@@ -22,22 +22,35 @@ export async function apiGet<T>(path: string, params?: Record<string, string>): 
   return request<T>('GET', `${path}${params ? `?${new URLSearchParams(params)}` : ''}`)
 }
 
-/** POST/PUT with a JSON body. Returns the parsed body, or undefined for 204 responses. */
-export async function apiSend<T = void>(method: 'POST' | 'PUT', path: string, body?: unknown): Promise<T> {
+/** POST/PUT/PATCH/DELETE with a JSON body. Returns the parsed body, or undefined for 204 responses. */
+export async function apiSend<T = void>(
+  method: 'POST' | 'PUT' | 'PATCH' | 'DELETE',
+  path: string,
+  body?: unknown,
+): Promise<T> {
   return request<T>(method, path, body)
 }
 
+/** POST a file as the raw request body (e.g. a photo). */
+export async function apiUpload<T>(path: string, file: Blob, params?: Record<string, string>): Promise<T> {
+  return request<T>('POST', `${path}${params ? `?${new URLSearchParams(params)}` : ''}`, file)
+}
+
+/** Full URL for a path the API returns (e.g. a photo's /api/media/...). */
+export const apiUrl = (path: string) => `${BASE_URL}${path}`
+
 async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
   const url = `${BASE_URL}${path}`
+  const raw = body instanceof Blob
   const send = async (forceRefresh: boolean) => {
     try {
       return await fetch(url, {
         method,
         headers: {
           ...(await authHeader(forceRefresh)),
-          ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
+          ...(body === undefined ? {} : { 'Content-Type': raw ? body.type || 'application/octet-stream' : 'application/json' }),
         },
-        body: body === undefined ? undefined : JSON.stringify(body),
+        body: body === undefined ? undefined : raw ? body : JSON.stringify(body),
       })
     } catch {
       throw new ApiError(0, 'Cannot reach the API')

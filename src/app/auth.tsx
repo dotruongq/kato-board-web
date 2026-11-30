@@ -137,6 +137,18 @@ type Access = 'checking' | 'allowed' | 'denied'
 
 /** Shows the app only to a signed-in Google account the API accepts. */
 export function AuthGate({ children }: { children: ReactNode }) {
+  // Local testing only (npm run dev with VITE_DEV_AUTH=1, paired with the API's DEV_AUTH_EMAIL).
+  // import.meta.env.DEV is false in every build, so this never reaches the live site.
+  if (import.meta.env.DEV && import.meta.env.VITE_DEV_AUTH === '1') return <DevAuth>{children}</DevAuth>
+  return <RealAuthGate>{children}</RealAuthGate>
+}
+
+function DevAuth({ children }: { children: ReactNode }) {
+  const user = { email: 'dev@localhost', photoURL: null } as unknown as User
+  return <AuthContext.Provider value={{ user, signOut: () => {} }}>{children}</AuthContext.Provider>
+}
+
+function RealAuthGate({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null | undefined>(undefined)
   const [access, setAccess] = useState<Access>('checking')
 
