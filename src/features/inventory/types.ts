@@ -97,6 +97,16 @@ export interface Item extends ItemIn {
   cost: Cost | null
   location_name: string | null
   import_code: string | null
+  hold: {
+    customer_id: string
+    customer_name: string
+    deposit_usd: number
+    until: string | null
+    note: string | null
+    since: string
+  } | null
+  order_id: string | null
+  sold: number
   created_at: string
   updated_at: string
 }

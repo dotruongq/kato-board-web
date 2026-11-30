@@ -1,5 +1,6 @@
 import MenuBookOutlinedIcon from '@mui/icons-material/MenuBookOutlined'
 import Inventory2OutlinedIcon from '@mui/icons-material/Inventory2Outlined'
+import PointOfSaleOutlinedIcon from '@mui/icons-material/PointOfSaleOutlined'
 import NotificationsActiveOutlinedIcon from '@mui/icons-material/NotificationsActiveOutlined'
 import WaterIcon from '@mui/icons-material/Water'
 import { Suspense, lazy, type ReactNode } from 'react'
@@ -15,6 +16,12 @@ const AddItemPage = lazy(() => import('./inventory/pages/AddItemPage'))
 const ItemPage = lazy(() => import('./inventory/pages/ItemPage'))
 const ImportsPage = lazy(() => import('./inventory/pages/ImportsPage'))
 const PondsPage = lazy(() => import('./inventory/pages/PondsPage'))
+const SalesPage = lazy(() => import('./sales/pages/SalesPage'))
+const NewOrderPage = lazy(() => import('./sales/pages/NewOrderPage'))
+const OrderPage = lazy(() => import('./sales/pages/OrderPage'))
+const InquiriesPage = lazy(() => import('./sales/pages/InquiriesPage'))
+const CustomersPage = lazy(() => import('./sales/pages/CustomersPage'))
+const CustomerPage = lazy(() => import('./sales/pages/CustomerPage'))
 
 export interface Feature {
   path: string
@@ -44,6 +51,19 @@ export const FEATURES: Feature[] = [
       { path: 'inventory/items/:code', element: <Suspense><ItemPage /></Suspense> },
       { path: 'inventory/imports', element: <Suspense><ImportsPage /></Suspense> },
       { path: 'inventory/ponds', element: <Suspense><PondsPage /></Suspense> },
+    ],
+  },
+  {
+    path: '/sales',
+    label: 'Sales',
+    icon: <PointOfSaleOutlinedIcon />,
+    routes: [
+      { path: 'sales', element: <Suspense><SalesPage /></Suspense> },
+      { path: 'sales/orders/new', element: <Suspense><NewOrderPage /></Suspense> },
+      { path: 'sales/orders/:code', element: <Suspense><OrderPage /></Suspense> },
+      { path: 'sales/inquiries', element: <Suspense><InquiriesPage /></Suspense> },
+      { path: 'sales/customers', element: <Suspense><CustomersPage /></Suspense> },
+      { path: 'sales/customers/:code', element: <Suspense><CustomerPage /></Suspense> },
     ],
   },
   {
