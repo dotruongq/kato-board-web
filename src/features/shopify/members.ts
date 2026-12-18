@@ -4,14 +4,30 @@ import { apiGet, apiSend } from '../../lib/api'
 
 export type MemberStatus = 'pending' | 'approved' | 'declined'
 
+export type Interest = 'merch_deals' | 'fish_deals' | 'presale' | 'dealer'
+
+export const INTEREST_LABEL: Record<Interest, string> = {
+  merch_deals: 'Supply deals',
+  fish_deals: 'Fish deals',
+  presale: 'Pre-sale alerts',
+  dealer: 'Dealer / bulk',
+}
+
 export interface MemberRequest {
-  id: string // Shopify customer gid
+  id: string // their email
   name: string | null
-  email: string | null
+  email: string
   phone: string | null
-  // Ticked "email me" at sign-up: OK to send them shipment emails.
+  address: string | null
+  interests: Interest[]
+  // Asked for deals or pre-sale emails (or ticked "email me" on Shopify).
   emails_ok: boolean
+  // "form": filled in the website's join form; "sign-in": only signed in on the website.
+  joined_via: 'form' | 'sign-in'
   customer_id: string | null
+  shopify_id: string | null
+  order_count: number
+  spent_usd: number
   status: MemberStatus
   at: string
   decided_at: string | null

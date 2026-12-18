@@ -19,9 +19,11 @@ import {
   declineMember,
   fetchMemberRequests,
   importMembers,
+  INTEREST_LABEL,
   type MemberRequest,
   type MemberStatus,
 } from '../../shopify/members'
+import { money } from '../../inventory/shared'
 import { SalesTabs, formatPhone, shortDate } from '../shared'
 
 const EMPTY: Record<MemberStatus, string> = {
@@ -43,6 +45,12 @@ function welcomeMail(r: MemberRequest, shop: string | null): string {
     'KATO Koi',
   ].join('\n')
   return `mailto:${r.email}?subject=${encodeURIComponent('Your KATO membership is approved')}&body=${encodeURIComponent(body)}`
+}
+
+/** Their page in Shopify admin, which lists every website order (supplies too). */
+function shopifyAdmin(r: MemberRequest, shop: string | null): string | null {
+  const id = r.shopify_id?.split('/').pop()
+  return shop && id ? `https://admin.shopify.com/store/${shop}/customers/${id}` : null
 }
 
 function RequestRow({
@@ -84,11 +92,52 @@ function RequestRow({
         </Typography>
         {r.emails_ok && <Chip size="small" label="OK to email" color="success" variant="outlined" />}
       </Stack>
-      <Typography variant="body2" sx={{ color: 'text.secondary' }} noWrap>
-        {[r.email, formatPhone(r.phone)].filter(Boolean).join(' · ')}
+      <Typography variant="body2" sx={{ color: 'text.secondary', overflowWrap: 'anywhere' }}>
+        <Box component="a" href={`mailto:${r.email}`} sx={{ color: 'inherit' }}>
+          {r.email}
+        </Box>
+        {r.phone && (
+          <>
+            {' · '}
+            <Box component="a" href={`tel:${r.phone}`} sx={{ color: 'inherit' }}>
+              {formatPhone(r.phone)}
+            </Box>
+          </>
+        )}
+      </Typography>
+      {r.address && (
+        <Typography variant="body2" sx={{ color: 'text.secondary' }}>
+          {r.address}
+        </Typography>
+      )}
+      {r.interests.length > 0 && (
+        <Stack direction="row" sx={{ gap: 0.5, flexWrap: 'wrap', my: 0.75 }}>
+          {r.interests.map((i) => (
+            <Chip key={i} size="small" label={INTEREST_LABEL[i]} color={i === 'dealer' ? 'warning' : 'primary'} variant="outlined" />
+          ))}
+        </Stack>
+      )}
+      <Typography variant="body2" sx={{ mt: 0.25 }}>
+        {r.order_count ? (
+          <Box component={RouterLink} to={`/sales/customers/${r.customer_id}`} sx={{ color: 'inherit' }}>
+            {r.order_count} order{r.order_count === 1 ? '' : 's'} · {money(r.spent_usd, true)}
+          </Box>
+        ) : (
+          <Box component="span" sx={{ color: 'text.secondary' }}>
+            No orders in Kato yet
+          </Box>
+        )}
+        {shopifyAdmin(r, shop) && (
+          <>
+            {' · '}
+            <Box component="a" href={shopifyAdmin(r, shop)!} target="_blank" rel="noreferrer" sx={{ color: 'inherit' }}>
+              All website orders
+            </Box>
+          </>
+        )}
       </Typography>
       <Typography variant="caption" sx={{ color: 'text.secondary' }}>
-        Signed up {shortDate(r.at)}
+        {r.joined_via === 'form' ? 'Joined' : 'Signed in, no join form yet'} {shortDate(r.at)}
         {r.decided_at && r.status !== 'pending'
           ? ` · ${r.status === 'approved' ? 'approved' : 'declined'} ${shortDate(r.decided_at)}${r.decided_by ? ` by ${r.decided_by}` : ''}`
           : ''}
@@ -165,7 +214,7 @@ export default function MembersPage() {
       </Typography>
       <SalesTabs />
       <Typography variant="body2" sx={{ color: 'text.secondary', mb: 1.5 }}>
-        People who made an account on the website. Approve to unlock the members photo page for them.
+        People who asked to join on the website. Approve to unlock the members photo page for them.
       </Typography>
 
       {shopify.data && !shopify.data.webhooks.includes('customers/create') && (
