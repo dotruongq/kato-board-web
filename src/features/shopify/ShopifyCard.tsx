@@ -24,6 +24,8 @@ export interface ShopifyStatus {
   location: string | null
   webhooks: string[]
   linked: number
+  // Website sign-ups waiting for approval.
+  members_pending: number
   failing: number
   conflicts: { _id: string; shopify_name: string; reason: string; items: string[]; total_usd: number; at: string }[]
 }
@@ -36,6 +38,8 @@ interface Product {
 
 export const fetchShopifyStatus = () => apiGet<ShopifyStatus>('/api/shopify/status')
 export const resolveConflict = (id: string) => apiSend('POST', `/api/shopify/conflicts/${encodeURIComponent(id)}/resolve`)
+// Subscribes Shopify's order and sign-up webhooks; safe to run again.
+export const setupShopify = () => apiSend<ShopifyStatus>('POST', '/api/shopify/setup')
 
 const GONE = ['sold', 'packed', 'shipped', 'delivered', 'died']
 
