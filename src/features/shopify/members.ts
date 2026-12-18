@@ -40,3 +40,28 @@ export const fetchMemberRequests = (status: MemberStatus) => apiGet<MemberReques
 export const approveMember = (id: string) => apiSend<MemberRequest>('POST', `${B}/${encodeURIComponent(id)}/approve`)
 export const declineMember = (id: string) => apiSend<MemberRequest>('POST', `${B}/${encodeURIComponent(id)}/decline`)
 export const importMembers = () => apiSend<{ added: number }>('POST', `${B}/import`)
+
+// ---- Notify me: people waiting for a sold-out fish (kato-board-api src/features/shopify/notify.py) ----
+
+export interface WaitingPerson {
+  email: string
+  phone: string | null
+  name: string | null
+  customer_id: string | null
+  at: string
+}
+
+export interface WaitingFish {
+  product_id: string
+  handle: string
+  title: string
+  latest_at: string
+  count: number
+  // Can it be bought on the website right now? null when Shopify couldn't say.
+  in_stock: boolean | null
+  people: WaitingPerson[]
+}
+
+export const fetchWaiting = () => apiGet<WaitingFish[]>('/api/shopify/notify')
+export const markTold = (productId: string) =>
+  apiSend<{ cleared: number }>('POST', `/api/shopify/notify/${encodeURIComponent(productId)}/told`)

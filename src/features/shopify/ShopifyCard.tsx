@@ -26,6 +26,8 @@ export interface ShopifyStatus {
   linked: number
   // Website sign-ups waiting for approval.
   members_pending: number
+  // People waiting on a sold-out fish (Notify me).
+  notify_waiting: number
   failing: number
   conflicts: { _id: string; shopify_name: string; reason: string; items: string[]; total_usd: number; at: string }[]
 }

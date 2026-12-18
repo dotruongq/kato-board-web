@@ -18,6 +18,7 @@ const ImportsPage = lazy(() => import('./inventory/pages/ImportsPage'))
 const PondsPage = lazy(() => import('./inventory/pages/PondsPage'))
 const SalesPage = lazy(() => import('./sales/pages/SalesPage'))
 const MembersPage = lazy(() => import('./sales/pages/MembersPage'))
+const NotifyPage = lazy(() => import('./sales/pages/NotifyPage'))
 const NewOrderPage = lazy(() => import('./sales/pages/NewOrderPage'))
 const OrderPage = lazy(() => import('./sales/pages/OrderPage'))
 const InquiriesPage = lazy(() => import('./sales/pages/InquiriesPage'))
@@ -66,6 +67,7 @@ export const FEATURES: Feature[] = [
       { path: 'sales/customers', element: <Suspense><CustomersPage /></Suspense> },
       { path: 'sales/customers/:code', element: <Suspense><CustomerPage /></Suspense> },
       { path: 'sales/members', element: <Suspense><MembersPage /></Suspense> },
+      { path: 'sales/notify', element: <Suspense><NotifyPage /></Suspense> },
     ],
   },
   {

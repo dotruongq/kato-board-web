@@ -266,6 +266,7 @@ const SECTIONS = [
   { to: '/sales/inquiries', label: 'Inquiries' },
   { to: '/sales/customers', label: 'Customers' },
   { to: '/sales/members', label: 'Members' },
+  { to: '/sales/notify', label: 'Notify me' },
 ]
 
 export function SalesTabs() {
