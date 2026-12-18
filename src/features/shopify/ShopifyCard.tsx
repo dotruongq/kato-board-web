@@ -24,10 +24,10 @@ export interface ShopifyStatus {
   location: string | null
   webhooks: string[]
   linked: number
-  // Website sign-ups waiting for approval.
-  members_pending: number
-  // People waiting on a sold-out fish (Notify me).
-  notify_waiting: number
+  // Everyone who signed in on the website.
+  members: number
+  // Saved fish whose people haven't been told yet.
+  wishlist_waiting: number
   failing: number
   conflicts: { _id: string; shopify_name: string; reason: string; items: string[]; total_usd: number; at: string }[]
 }

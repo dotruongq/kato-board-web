@@ -1,50 +1,40 @@
 import { apiGet, apiSend } from '../../lib/api'
 
-// Website sign-ups waiting to become members (kato-board-api src/features/shopify/members.py).
-
-export type MemberStatus = 'pending' | 'approved' | 'declined'
+// Website members: everyone who signed in on the website (kato-board-api src/features/shopify/members.py).
 
 export type Interest = 'merch_deals' | 'fish_deals' | 'presale' | 'dealer'
 
 export const INTEREST_LABEL: Record<Interest, string> = {
-  merch_deals: 'Supply deals',
   fish_deals: 'Fish deals',
-  presale: 'Pre-sale alerts',
+  merch_deals: 'Supply deals',
+  presale: 'Pre-sale',
   dealer: 'Dealer / bulk',
 }
 
-export interface MemberRequest {
-  id: string // their email
+export interface Member {
+  id: string // Shopify customer gid
   name: string | null
-  email: string
+  email: string | null
   phone: string | null
-  address: string | null
   interests: Interest[]
   // Asked for deals or pre-sale emails (or ticked "email me" on Shopify).
   emails_ok: boolean
-  // "form": filled in the website's join form; "sign-in": only signed in on the website.
-  joined_via: 'form' | 'sign-in'
+  // Finished the welcome step (picked interests); false = only signed in so far.
+  onboarded: boolean
   customer_id: string | null
-  shopify_id: string | null
+  saved_count: number
   order_count: number
   spent_usd: number
-  status: MemberStatus
   at: string
-  decided_at: string | null
-  decided_by: string | null
 }
 
-const B = '/api/shopify/members'
+export const fetchMembers = () => apiGet<Member[]>('/api/shopify/members')
+export const importMembers = () => apiSend<{ added: number }>('POST', '/api/shopify/members/import')
 
-export const fetchMemberRequests = (status: MemberStatus) => apiGet<MemberRequest[]>(B, { status })
-export const approveMember = (id: string) => apiSend<MemberRequest>('POST', `${B}/${encodeURIComponent(id)}/approve`)
-export const declineMember = (id: string) => apiSend<MemberRequest>('POST', `${B}/${encodeURIComponent(id)}/decline`)
-export const importMembers = () => apiSend<{ added: number }>('POST', `${B}/import`)
-
-// ---- Notify me: people waiting for a sold-out fish (kato-board-api src/features/shopify/notify.py) ----
+// ---- Wishlists: fish members saved (src/features/shopify/wishlist.py) ----
 
 export interface WaitingPerson {
-  email: string
+  email: string | null
   phone: string | null
   name: string | null
   customer_id: string | null
@@ -62,6 +52,6 @@ export interface WaitingFish {
   people: WaitingPerson[]
 }
 
-export const fetchWaiting = () => apiGet<WaitingFish[]>('/api/shopify/notify')
+export const fetchWaiting = () => apiGet<WaitingFish[]>('/api/shopify/wishlists')
 export const markTold = (productId: string) =>
-  apiSend<{ cleared: number }>('POST', `/api/shopify/notify/${encodeURIComponent(productId)}/told`)
+  apiSend<{ cleared: number }>('POST', `/api/shopify/wishlists/${encodeURIComponent(productId)}/told`)
